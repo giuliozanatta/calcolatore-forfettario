@@ -14,10 +14,36 @@
   </header>
 
   <main>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-stima" aria-selected="true">Yearly estimate</button>
+      <button type="button" role="tab" id="tab-piano" aria-selected="false">Payment schedule (2 years)</button>
+    </nav>
+
     <form id="form" autocomplete="off">
-      <label>Yearly revenue (€)
+      <label class="solo-stima">Yearly revenue (€)
         <input id="ricavi" type="number" min="0" step="100" value="30000" required>
       </label>
+
+      <fieldset class="solo-piano" hidden>
+        <legend>Two consecutive years</legend>
+        <label>First year
+          <input id="anno1" type="number" min="2020" max="2100" step="1">
+        </label>
+        <label>Revenue of the first year (€)
+          <input id="ricavi1" type="number" min="0" step="100" value="30000">
+        </label>
+        <label>Substitute-tax advances already paid for the first year (€)
+          <input id="pagImposta1" type="number" min="0" step="10" value="0">
+          <small>The June and November advances you paid during that year. 0 if it was your first year.</small>
+        </label>
+        <label id="riga-pagInps1">INPS advances already paid for the first year (€)
+          <input id="pagInps1" type="number" min="0" step="10" value="0">
+          <small id="nota-pagInps1"></small>
+        </label>
+        <label>Expected revenue of the second year (€)
+          <input id="ricavi2" type="number" min="0" step="100" value="30000">
+        </label>
+      </fieldset>
 
       <label>Type of activity
         <select id="attivita"></select>
@@ -45,7 +71,9 @@
       </label>
     </form>
 
-    <section id="risultato" aria-live="polite">
+    <section id="piano" class="solo-piano" aria-live="polite" hidden></section>
+
+    <section id="risultato" class="solo-stima" aria-live="polite">
       <div class="big">
         <span>Net yearly income</span>
         <strong id="r-netto">–</strong>
@@ -69,7 +97,19 @@
       </p>
     </aside>
 
-    <section class="faq">
+    <section class="faq solo-piano" hidden>
+      <h2>How the payment schedule works</h2>
+      <ul>
+        <li><b>INPS fixed contributions</b> (artigiani/commercianti): 4 instalments on 16 May, 20 August, 16 November and 16 February of the following year.</li>
+        <li><b>30 June</b>: balance of last year's substitute tax (last year's tax minus the advances you already paid) plus the 1st advance for this year.</li>
+        <li><b>30 November</b>: 2nd advance for this year.</li>
+        <li><b>Advances</b> (historical method): 100% of last year's tax, split 50% + 50% for forfettari. Under €51.65 no advance; under €257.52 one single payment in November.</li>
+        <li><b>INPS variable part</b>: Gestione Separata pays balance + advances (80% of last year, 40% + 40%); artigiani/commercianti pay the part above the minimum income the same way (100%, 50% + 50%).</li>
+        <li>A negative balance is a <b>credit</b> you can offset in the F24. Deadlines falling on a weekend move to Monday. The 30 June payment can be delayed to 30 July with a 0.4% surcharge.</li>
+      </ul>
+    </section>
+
+    <section class="faq solo-stima">
       <h2>How the calculation works</h2>
       <ol>
         <li><b>Gross income</b> = revenue × the profitability coefficient of your activity.</li>
