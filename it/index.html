@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calcolatore Regime Forfettario 2026 — tasse, INPS, acconti e netto mensile (gratis)</title>
+  <meta name="description" content="Calcola in 10 secondi tasse e contributi INPS nel regime forfettario: imposta sostitutiva 5% o 15%, coefficiente di redditività, netto mensile e scadenzario di saldo e acconti. Gratis, open source, senza registrazione.">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="alternate" hreflang="it" href="https://giuliozanatta.github.io/calcolatore-forfettario/it/">
+  <link rel="alternate" hreflang="en" href="https://giuliozanatta.github.io/calcolatore-forfettario/">
+</head>
+<body>
+  <header>
+    <p class="lingua"><a id="lingua" href="../" hreflang="en">🇬🇧 English</a></p>
+    <h1>Calcolatore Regime Forfettario <span id="anno"></span></h1>
+    <p class="sub">Quanto ti resta davvero in tasca con la partita IVA forfettaria, e quando pagare. Gratis, senza registrazione, i dati restano nel tuo browser.</p>
+  </header>
+
+  <main>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-stima" aria-selected="true">Stima annuale</button>
+      <button type="button" role="tab" id="tab-piano" aria-selected="false">Scadenzario (2 anni)</button>
+    </nav>
+
+    <form id="form" autocomplete="off">
+      <label class="solo-stima">Fatturato annuo (€)
+        <input id="ricavi" type="number" min="0" step="100" value="30000" required>
+      </label>
+
+      <fieldset class="solo-piano" hidden>
+        <legend>Due anni consecutivi</legend>
+        <label>Primo anno
+          <input id="anno1" type="number" min="2020" max="2100" step="1">
+        </label>
+        <label>Fatturato del primo anno (€)
+          <input id="ricavi1" type="number" min="0" step="100" value="30000">
+        </label>
+        <label>Acconti di imposta sostitutiva già versati per il primo anno (€)
+          <input id="pagImposta1" type="number" min="0" step="10" value="0">
+          <small>Gli acconti di giugno e novembre versati durante quell'anno. 0 se era il tuo primo anno di attività.</small>
+        </label>
+        <label id="riga-pagInps1">Acconti INPS già versati per il primo anno (€)
+          <input id="pagInps1" type="number" min="0" step="10" value="0">
+          <small id="nota-pagInps1"></small>
+        </label>
+        <label>Fatturato previsto del secondo anno (€)
+          <input id="ricavi2" type="number" min="0" step="100" value="30000">
+        </label>
+      </fieldset>
+
+      <label>Tipo di attività
+        <select id="attivita"></select>
+      </label>
+
+      <label>Cassa previdenziale
+        <select id="cassa">
+          <option value="separata">INPS Gestione Separata (professionisti senza cassa)</option>
+          <option value="artigiani">INPS Artigiani</option>
+          <option value="commercianti">INPS Commercianti</option>
+          <option value="nessuna">Altra cassa / inserisco io l'importo</option>
+        </select>
+      </label>
+
+      <label id="riga-riduzione" class="check" hidden>
+        <input id="riduzione35" type="checkbox"> Ho chiesto la riduzione del 35% dei contributi
+      </label>
+
+      <label id="riga-personalizzati" hidden>Contributi annui che pagherai (€)
+        <input id="personalizzati" type="number" min="0" step="10" value="0">
+      </label>
+
+      <label class="check">
+        <input id="startup" type="checkbox"> Aliquota agevolata 5% (primi 5 anni di nuova attività)
+      </label>
+    </form>
+
+    <section id="piano" class="solo-piano" aria-live="polite" hidden></section>
+
+    <section id="risultato" class="solo-stima" aria-live="polite">
+      <div class="big">
+        <span>Netto annuo</span>
+        <strong id="r-netto">–</strong>
+        <small id="r-mese"></small>
+      </div>
+      <table>
+        <tr><td>Fatturato</td><td id="r-ricavi"></td></tr>
+        <tr><td>Reddito imponibile lordo (<span id="r-coeff"></span>)</td><td id="r-lordo"></td></tr>
+        <tr><td>Contributi INPS stimati</td><td id="r-inps"></td></tr>
+        <tr><td>Imposta sostitutiva (<span id="r-aliq"></span>)</td><td id="r-imposta"></td></tr>
+        <tr class="tot"><td>Totale tasse + contributi</td><td id="r-tot"></td></tr>
+        <tr><td>Pressione fiscale effettiva</td><td id="r-press"></td></tr>
+      </table>
+      <p id="avviso" class="avviso" hidden></p>
+    </section>
+
+    <aside class="dona">
+      <p>☕ Ti è stato utile? Questo strumento è gratuito e senza pubblicità. Se vuoi aiutarmi a tenerlo aggiornato ogni anno:</p>
+      <p class="bottoni">
+        <a href="https://www.paypal.com/qrcodes/p2pqrc/5KGJGCN5K3Y22" target="_blank" rel="noopener">Dona con PayPal</a>
+      </p>
+    </aside>
+
+    <section class="faq solo-piano" hidden>
+      <h2>Come funziona lo scadenzario</h2>
+      <ul>
+        <li><b>Contributi INPS fissi</b> (artigiani/commercianti): 4 rate il 16 maggio, 20 agosto, 16 novembre e 16 febbraio dell'anno dopo.</li>
+        <li><b>30 giugno</b>: saldo dell'imposta sostitutiva dell'anno prima (imposta dell'anno prima meno gli acconti già versati) più il 1° acconto dell'anno in corso.</li>
+        <li><b>30 novembre</b>: 2° acconto dell'anno in corso.</li>
+        <li><b>Acconti</b> (metodo storico): 100% dell'imposta dell'anno prima, divisi 50% + 50% per i forfettari. Sotto 51,65 € nessun acconto; sotto 257,52 € un unico versamento a novembre.</li>
+        <li><b>Parte variabile INPS</b>: la Gestione Separata paga saldo + acconti (80% dell'anno prima, 40% + 40%); artigiani e commercianti pagano allo stesso modo la parte oltre il minimale (100%, 50% + 50%).</li>
+        <li>Un saldo negativo è un <b>credito</b> che puoi compensare nell'F24. Le scadenze che cadono nel weekend slittano al lunedì. Il versamento del 30 giugno si può rinviare di 30 giorni con la maggiorazione dello 0,4%.</li>
+      </ul>
+    </section>
+
+    <section class="faq solo-stima">
+      <h2>Come funziona il calcolo</h2>
+      <ol>
+        <li><b>Reddito lordo</b> = fatturato × coefficiente di redditività della tua attività.</li>
+        <li><b>Contributi INPS</b>: Gestione Separata 26,07% del reddito lordo; Artigiani/Commercianti circa 24% con un minimo fisso annuo (riducibile del 35%).</li>
+        <li><b>Imponibile</b> = reddito lordo − contributi versati.</li>
+        <li><b>Imposta sostitutiva</b> = 15% dell'imponibile (5% per i primi 5 anni se hai i requisiti).</li>
+      </ol>
+      <p class="nota">Stima indicativa: non sostituisce il commercialista. I contributi dedotti sono quelli dello stesso anno (semplificazione). Limite per restare nel regime: 85.000 € di ricavi. Hai trovato un errore? <a href="https://github.com/giuliozanatta/calcolatore-forfettario/issues">Segnalalo su GitHub</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    Open source (MIT) · <a href="https://github.com/giuliozanatta/calcolatore-forfettario">codice su GitHub</a>
+  </footer>
+
+  <script src="../calc.js"></script>
+  <script src="../app.js"></script>
+</body>
+</html>

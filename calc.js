@@ -35,14 +35,14 @@
 
   // Profitability coefficients (Annex 4, Law 190/2014)
   var ATTIVITA = [
-    { id: "professioni", nome: "Professionals, consulting, science, tech, health, education, finance", coeff: 0.78 },
-    { id: "altre", nome: "Other business activities (e.g. services, crafts, non-professional IT)", coeff: 0.67 },
-    { id: "intermediari", nome: "Trade intermediaries (agents, brokers)", coeff: 0.62 },
-    { id: "ambulante_altro", nome: "Street trading, other products", coeff: 0.54 },
-    { id: "commercio", nome: "Wholesale and retail trade", coeff: 0.40 },
-    { id: "ambulante_alimentari", nome: "Street trading, food and drinks", coeff: 0.40 },
-    { id: "alimentari", nome: "Food and beverage industry", coeff: 0.40 },
-    { id: "costruzioni", nome: "Construction and real estate", coeff: 0.86 }
+    { id: "professioni", it: "Professioni, consulenza, scienza, tecnica, sanità, istruzione, finanza", nome: "Professionals, consulting, science, tech, health, education, finance", coeff: 0.78 },
+    { id: "altre", it: "Altre attività economiche (es. servizi, artigianato, informatica non professionale)", nome: "Other business activities (e.g. services, crafts, non-professional IT)", coeff: 0.67 },
+    { id: "intermediari", it: "Intermediari del commercio (agenti, procacciatori)", nome: "Trade intermediaries (agents, brokers)", coeff: 0.62 },
+    { id: "ambulante_altro", it: "Commercio ambulante di altri prodotti", nome: "Street trading, other products", coeff: 0.54 },
+    { id: "commercio", it: "Commercio all'ingrosso e al dettaglio", nome: "Wholesale and retail trade", coeff: 0.40 },
+    { id: "ambulante_alimentari", it: "Commercio ambulante di alimenti e bevande", nome: "Street trading, food and drinks", coeff: 0.40 },
+    { id: "alimentari", it: "Industrie alimentari e delle bevande", nome: "Food and beverage industry", coeff: 0.40 },
+    { id: "costruzioni", it: "Costruzioni e attività immobiliari", nome: "Construction and real estate", coeff: 0.86 }
   ];
 
   function arrotonda(x) {
@@ -187,18 +187,18 @@
       var trimestre = rCorr.contributiFissi / 4;
       var trimestrePrima = rPrima.contributiFissi / 4;
 
-      if (artCom) rate.push({ data: scadenza(y, 2, 16), voce: "INPS fixed contributions, 4th instalment " + (y - 1), importo: trimestrePrima, tipo: "inps" });
-      if (artCom) rate.push({ data: scadenza(y, 5, 16), voce: "INPS fixed contributions, 1st instalment " + y, importo: trimestre, tipo: "inps" });
-      rate.push({ data: scadenza(y, 6, 30), voce: "Substitute tax balance " + (y - 1), importo: saldoImposta, tipo: "saldo" });
-      rate.push({ data: scadenza(y, 6, 30), voce: "Substitute tax 1st advance " + y, importo: aI.giugno, tipo: "acconto" });
+      if (artCom) rate.push({ data: scadenza(y, 2, 16), voce: "INPS fixed contributions, 4th instalment " + (y - 1), codice: "fisso", n: 4, rif: y - 1, importo: trimestrePrima, tipo: "inps" });
+      if (artCom) rate.push({ data: scadenza(y, 5, 16), voce: "INPS fixed contributions, 1st instalment " + y, codice: "fisso", n: 1, rif: y, importo: trimestre, tipo: "inps" });
+      rate.push({ data: scadenza(y, 6, 30), voce: "Substitute tax balance " + (y - 1), codice: "saldoImposta", rif: y - 1, importo: saldoImposta, tipo: "saldo" });
+      rate.push({ data: scadenza(y, 6, 30), voce: "Substitute tax 1st advance " + y, codice: "accontoImposta", n: 1, rif: y, importo: aI.giugno, tipo: "acconto" });
       if (opzioni.cassa !== "nessuna" && (rPrima.contributiVariabili > 0 || pagatiInpsPrima > 0)) {
-        rate.push({ data: scadenza(y, 6, 30), voce: "INPS variable contributions balance " + (y - 1), importo: saldoInps, tipo: "saldo" });
+        rate.push({ data: scadenza(y, 6, 30), voce: "INPS variable contributions balance " + (y - 1), codice: "saldoInps", rif: y - 1, importo: saldoInps, tipo: "saldo" });
       }
-      if (aC.giugno > 0) rate.push({ data: scadenza(y, 6, 30), voce: "INPS variable contributions 1st advance " + y, importo: aC.giugno, tipo: "acconto" });
-      if (artCom) rate.push({ data: scadenza(y, 8, 20), voce: "INPS fixed contributions, 2nd instalment " + y, importo: trimestre, tipo: "inps" });
-      if (artCom) rate.push({ data: scadenza(y, 11, 16), voce: "INPS fixed contributions, 3rd instalment " + y, importo: trimestre, tipo: "inps" });
-      if (aI.novembre > 0) rate.push({ data: scadenza(y, 11, 30), voce: "Substitute tax 2nd advance " + y, importo: aI.novembre, tipo: "acconto" });
-      if (aC.novembre > 0) rate.push({ data: scadenza(y, 11, 30), voce: "INPS variable contributions 2nd advance " + y, importo: aC.novembre, tipo: "acconto" });
+      if (aC.giugno > 0) rate.push({ data: scadenza(y, 6, 30), voce: "INPS variable contributions 1st advance " + y, codice: "accontoInps", n: 1, rif: y, importo: aC.giugno, tipo: "acconto" });
+      if (artCom) rate.push({ data: scadenza(y, 8, 20), voce: "INPS fixed contributions, 2nd instalment " + y, codice: "fisso", n: 2, rif: y, importo: trimestre, tipo: "inps" });
+      if (artCom) rate.push({ data: scadenza(y, 11, 16), voce: "INPS fixed contributions, 3rd instalment " + y, codice: "fisso", n: 3, rif: y, importo: trimestre, tipo: "inps" });
+      if (aI.novembre > 0) rate.push({ data: scadenza(y, 11, 30), voce: "Substitute tax 2nd advance " + y, codice: "accontoImposta", n: 2, rif: y, importo: aI.novembre, tipo: "acconto" });
+      if (aC.novembre > 0) rate.push({ data: scadenza(y, 11, 30), voce: "INPS variable contributions 2nd advance " + y, codice: "accontoInps", n: 2, rif: y, importo: aC.novembre, tipo: "acconto" });
 
       rate.forEach(function (r) { r.importo = arrotonda(r.importo); });
       rate.sort(function (a, b) { return a.data < b.data ? -1 : a.data > b.data ? 1 : 0; });

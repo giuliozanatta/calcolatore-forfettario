@@ -2,16 +2,52 @@
   "use strict";
   var F = window.Forfettario;
   var $ = function (id) { return document.getElementById(id); };
-  var euro = new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR" });
-  var perc = function (x) { return (x * 100).toLocaleString("en-IE", { maximumFractionDigits: 1 }) + "%"; };
-  var dataLunga = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  var IT = document.documentElement.lang === "it";
+  var loc = IT ? "it-IT" : "en-IE";
+  var euro = new Intl.NumberFormat(loc, { style: "currency", currency: "EUR" });
+  var perc = function (x) { return (x * 100).toLocaleString(loc, { maximumFractionDigits: 1 }) + "%"; };
+  var dataLunga = new Intl.DateTimeFormat(IT ? "it-IT" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+  var T = IT ? {
+    perMese: " al mese (su 12 mesi)",
+    limite: function (x) { return "Attenzione: oltre " + x + " di ricavi si esce dal regime forfettario (oltre 100.000 € l'uscita è immediata)."; },
+    notaGS: "Acconti della Gestione Separata versati a giugno e novembre di quell'anno.",
+    notaArtCom: "Acconti sulla parte di reddito oltre il minimale INPS (0 se sei rimasto sotto).",
+    pagamentiIn: "Pagamenti nel ",
+    credito: "credito di ",
+    creditoBreve: "credito ",
+    riepilogo: function (a, imp, saldo, y, acc) { return "Imposta " + a + " " + imp + " − acconti versati → saldo " + saldo + ". Acconti per il " + y + ": " + acc + "."; },
+    altraCassa: "I contributi di altre casse previdenziali non sono inclusi nel piano.",
+    previsionale: function (y, acc, imp) { return "I tuoi acconti " + y + " (" + acc + ") sono più alti dell'imposta " + y + " prevista (" + imp + "). Potresti pagare meno con il metodo previsionale, ma se sottostimi paghi sanzioni: chiedi al commercialista."; },
+    voce: function (r) {
+      return {
+        fisso: "Contributi INPS fissi, " + r.n + "ª rata " + r.rif,
+        saldoImposta: "Saldo imposta sostitutiva " + r.rif,
+        accontoImposta: r.n + "° acconto imposta sostitutiva " + r.rif,
+        saldoInps: "Saldo contributi INPS variabili " + r.rif,
+        accontoInps: r.n + "° acconto contributi INPS variabili " + r.rif
+      }[r.codice];
+    }
+  } : {
+    perMese: " per month (over 12 months)",
+    limite: function (x) { return "Warning: above " + x + " in revenue you leave the flat-rate regime (above €100,000 you leave immediately)."; },
+    notaGS: "Gestione Separata advances paid in June and November of that year.",
+    notaArtCom: "Advances on the part of income above the INPS minimum (0 if you stayed under it).",
+    pagamentiIn: "Payments in ",
+    credito: "credit of ",
+    creditoBreve: "credit ",
+    riepilogo: function (a, imp, saldo, y, acc) { return a + " tax " + imp + " − advances paid → balance " + saldo + ". Advances for " + y + ": " + acc + "."; },
+    altraCassa: "Contributions of other pension funds are not included in the schedule.",
+    previsionale: function (y, acc, imp) { return "Your " + y + " advances (" + acc + ") are higher than the expected " + y + " tax (" + imp + "). You could pay less with the forecast method (metodo previsionale), but if you underestimate you pay penalties: ask your accountant."; },
+    voce: function (r) { return r.voce; }
+  };
 
   $("anno").textContent = F.PARAMETRI.anno;
   $("anno1").value = F.PARAMETRI.anno - 1;
   F.ATTIVITA.forEach(function (a) {
     var o = document.createElement("option");
     o.value = a.id;
-    o.textContent = a.nome + " — " + Math.round(a.coeff * 100) + "%";
+    o.textContent = (IT ? a.it : a.nome) + " — " + Math.round(a.coeff * 100) + "%";
     $("attivita").appendChild(o);
   });
 
@@ -49,7 +85,7 @@
     var r = F.calcola(o);
 
     $("r-netto").textContent = euro.format(r.netto);
-    $("r-mese").textContent = euro.format(r.nettoMensile) + " per month (over 12 months)";
+    $("r-mese").textContent = euro.format(r.nettoMensile) + T.perMese;
     $("r-ricavi").textContent = euro.format(r.ricavi);
     $("r-coeff").textContent = perc(r.coefficiente);
     $("r-lordo").textContent = euro.format(r.redditoLordo);
@@ -61,7 +97,7 @@
 
     var avviso = $("avviso");
     avviso.hidden = !r.superaLimite;
-    if (r.superaLimite) avviso.textContent = "Warning: above " + euro.format(F.PARAMETRI.limiteRicavi) + " in revenue you leave the flat-rate regime (above €100,000 you leave immediately).";
+    if (r.superaLimite) avviso.textContent = T.limite(euro.format(F.PARAMETRI.limiteRicavi));
   }
 
   function el(tag, testo, classe) {
@@ -75,8 +111,8 @@
     var cassa = $("cassa").value;
     $("riga-pagInps1").hidden = cassa === "nessuna";
     $("nota-pagInps1").textContent = cassa === "separata"
-      ? "Gestione Separata advances paid in June and November of that year."
-      : "Advances on the part of income above the INPS minimum (0 if you stayed under it).";
+      ? T.notaGS
+      : T.notaArtCom;
 
     var o = opzioniComuni();
     o.anno = Number($("anno1").value) || F.PARAMETRI.anno - 1;
@@ -91,31 +127,27 @@
     var annoPrima = [s.anno1, s.anno2];
     s.pagamenti.forEach(function (y, i) {
       var rPrima = annoPrima[i];
-      box.appendChild(el("h3", "Payments in " + y.anno + ": " + euro.format(y.totale)));
+      box.appendChild(el("h3", T.pagamentiIn + y.anno + ": " + euro.format(y.totale)));
       var saldoTxt = y.saldoImposta < 0
-        ? "credit of " + euro.format(-y.saldoImposta)
+        ? T.credito + euro.format(-y.saldoImposta)
         : euro.format(y.saldoImposta);
-      box.appendChild(el("p",
-        (y.anno - 1) + " tax " + euro.format(rPrima.imposta) + " − advances paid → balance " + saldoTxt +
-        ". Advances for " + y.anno + ": " + euro.format(y.accontiImposta) + ".", "riepilogo"));
+      box.appendChild(el("p", T.riepilogo(y.anno - 1, euro.format(rPrima.imposta), saldoTxt, y.anno, euro.format(y.accontiImposta)), "riepilogo"));
 
       var t = el("table");
       y.rate.forEach(function (r) {
         if (r.importo === 0 && r.tipo === "acconto") return;
         var tr = el("tr", undefined, r.importo < 0 ? "credito" : "");
         tr.appendChild(el("td", dataLunga.format(new Date(r.data + "T00:00:00Z"))));
-        tr.appendChild(el("td", r.voce));
-        tr.appendChild(el("td", r.importo < 0 ? "credit " + euro.format(-r.importo) : euro.format(r.importo)));
+        tr.appendChild(el("td", T.voce(r)));
+        tr.appendChild(el("td", r.importo < 0 ? T.creditoBreve + euro.format(-r.importo) : euro.format(r.importo)));
         t.appendChild(tr);
       });
       box.appendChild(t);
     });
 
-    if (cassa === "nessuna") box.appendChild(el("p", "Contributions of other pension funds are not included in the schedule.", "nota"));
+    if (cassa === "nessuna") box.appendChild(el("p", T.altraCassa, "nota"));
     if (s.anno2.imposta < s.pagamenti[0].accontiImposta) {
-      box.appendChild(el("p", "Your " + (o.anno + 1) + " advances (" + euro.format(s.pagamenti[0].accontiImposta) +
-        ") are higher than the expected " + (o.anno + 1) + " tax (" + euro.format(s.anno2.imposta) +
-        "). You could pay less with the forecast method (metodo previsionale), but if you underestimate you pay penalties: ask your accountant.", "avviso"));
+      box.appendChild(el("p", T.previsionale(o.anno + 1, euro.format(s.pagamenti[0].accontiImposta), euro.format(s.anno2.imposta)), "avviso"));
     }
   }
 
@@ -136,6 +168,8 @@
       ["anno1", "ricavi1", "ricavi2", "pagImposta1", "pagInps1"].forEach(function (k) { p.set(k, $(k).value); });
     }
     history.replaceState(null, "", "?" + p.toString());
+    var sw = $("lingua");
+    if (sw) sw.href = sw.getAttribute("href").split("?")[0] + "?" + p.toString();
   }
 
   $("tab-stima").addEventListener("click", function () { impostaModo("stima"); });

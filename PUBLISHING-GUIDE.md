@@ -20,7 +20,7 @@ Also click the ⚙ next to "About" on the repository page: add a description, th
 
 ## 4. PayPal
 
-Donations go to the PayPal account linked to giuliozanatta98@gmail.com through PayPal's donate link. Nothing to set up, but make sure the account is verified so you can withdraw to your bank. Optionally create a nicer link at https://www.paypal.com/paypalme/ and swap it in.
+Donations go to your personal PayPal account through its QR-code payment link (https://www.paypal.com/qrcodes/p2pqrc/5KGJGCN5K3Y22). It works with a personal account, no Business account needed, and does not show your email. Make sure the account is verified so you can withdraw to your bank.
 
 ## 5. Bring in users (this is the part that matters)
 

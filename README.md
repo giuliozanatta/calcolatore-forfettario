@@ -2,7 +2,7 @@
 
 **How much do you actually keep as a freelancer under Italy's flat-rate scheme?** Enter your revenue and see your taxes, INPS contributions and net monthly income in 10 seconds.
 
-**[Try it online](https://giuliozanatta.github.io/calcolatore-forfettario/)** · free · no sign-up · no ads · your data never leaves your browser
+**[Try it online](https://giuliozanatta.github.io/calcolatore-forfettario/)** ([versione italiana](https://giuliozanatta.github.io/calcolatore-forfettario/it/)) · free · no sign-up · no ads · your data never leaves your browser
 
 ## What it calculates
 
@@ -41,7 +41,7 @@ This is a **rough estimate** and does not replace an accountant. Simplifications
 
 The calculator stays free and ad-free. If it saved you time (or a call to your accountant), you can buy me a coffee:
 
-**[Donate with PayPal](https://www.paypal.com/donate/?business=giuliozanatta98%40gmail.com&currency_code=EUR)**
+**[Donate with PayPal](https://www.paypal.com/qrcodes/p2pqrc/5KGJGCN5K3Y22)**
 
 A star on the repository also helps other people find it.
 
