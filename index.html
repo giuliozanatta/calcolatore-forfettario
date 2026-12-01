@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Italy Flat-Rate Tax Calculator 2026 (Regime Forfettario) — taxes, INPS and net income, free</title>
+  <meta name="description" content="Calculate in 10 seconds your taxes and INPS contributions under Italy's regime forfettario: 5% or 15% substitute tax, profitability coefficient, net monthly income. Free, open source, no sign-up.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Italy Flat-Rate Tax Calculator <span id="anno"></span></h1>
+    <p class="sub">How much you actually keep as a freelancer under the <i>regime forfettario</i> (Italian flat-rate VAT scheme). Free, no sign-up, your data stays in your browser.</p>
+  </header>
+
+  <main>
+    <form id="form" autocomplete="off">
+      <label>Yearly revenue (€)
+        <input id="ricavi" type="number" min="0" step="100" value="30000" required>
+      </label>
+
+      <label>Type of activity
+        <select id="attivita"></select>
+      </label>
+
+      <label>Pension fund
+        <select id="cassa">
+          <option value="separata">INPS Gestione Separata (professionals without their own fund)</option>
+          <option value="artigiani">INPS Artigiani (craftspeople)</option>
+          <option value="commercianti">INPS Commercianti (traders)</option>
+          <option value="nessuna">Other fund / I'll enter the amount</option>
+        </select>
+      </label>
+
+      <label id="riga-riduzione" class="check" hidden>
+        <input id="riduzione35" type="checkbox"> I applied for the 35% contribution reduction
+      </label>
+
+      <label id="riga-personalizzati" hidden>Yearly contributions you will pay (€)
+        <input id="personalizzati" type="number" min="0" step="10" value="0">
+      </label>
+
+      <label class="check">
+        <input id="startup" type="checkbox"> Reduced 5% rate (first 5 years of a new business)
+      </label>
+    </form>
+
+    <section id="risultato" aria-live="polite">
+      <div class="big">
+        <span>Net yearly income</span>
+        <strong id="r-netto">–</strong>
+        <small id="r-mese"></small>
+      </div>
+      <table>
+        <tr><td>Revenue</td><td id="r-ricavi"></td></tr>
+        <tr><td>Gross taxable income (<span id="r-coeff"></span>)</td><td id="r-lordo"></td></tr>
+        <tr><td>Estimated INPS contributions</td><td id="r-inps"></td></tr>
+        <tr><td>Substitute tax (<span id="r-aliq"></span>)</td><td id="r-imposta"></td></tr>
+        <tr class="tot"><td>Total taxes + contributions</td><td id="r-tot"></td></tr>
+        <tr><td>Effective tax rate</td><td id="r-press"></td></tr>
+      </table>
+      <p id="avviso" class="avviso" hidden></p>
+    </section>
+
+    <aside class="dona">
+      <p>☕ Found it useful? This tool is free and ad-free. If you'd like to help me keep it updated every year:</p>
+      <p class="bottoni">
+        <a href="https://www.paypal.com/donate/?business=giuliozanatta98%40gmail.com&amp;currency_code=EUR" target="_blank" rel="noopener">Donate with PayPal</a>
+      </p>
+    </aside>
+
+    <section class="faq">
+      <h2>How the calculation works</h2>
+      <ol>
+        <li><b>Gross income</b> = revenue × the profitability coefficient of your activity.</li>
+        <li><b>INPS contributions</b>: Gestione Separata 26.07% of gross income; Artigiani/Commercianti about 24% with a fixed yearly minimum (can be reduced by 35%).</li>
+        <li><b>Taxable income</b> = gross income − contributions paid.</li>
+        <li><b>Substitute tax</b> = 15% of taxable income (5% for the first 5 years if you qualify).</li>
+      </ol>
+      <p class="nota">Rough estimate only: not a substitute for an accountant (commercialista). Deducted contributions are those of the same year (simplification). Revenue limit to stay in the scheme: €85,000. Found a mistake? <a href="https://github.com/giuliozanatta/calcolatore-forfettario/issues">Report it on GitHub</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    Open source (MIT) · <a href="https://github.com/giuliozanatta/calcolatore-forfettario">code on GitHub</a>
+  </footer>
+
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

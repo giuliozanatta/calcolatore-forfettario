@@ -1,0 +1,29 @@
+:root { --bg: #f7f7f5; --card: #fff; --txt: #1d1d1f; --muted: #6b6b70; --acc: #0a7d4f; --bd: #e3e3e0; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151517; --card: #1f1f22; --txt: #ececee; --muted: #a0a0a6; --acc: #3ecf8e; --bd: #333338; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--txt); }
+header, main, footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+header { padding-top: 32px; }
+h1 { font-size: 1.7rem; margin: 0 0 6px; }
+.sub { color: var(--muted); margin: 0 0 20px; }
+form, #risultato, .dona, .faq { background: var(--card); border: 1px solid var(--bd); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+label { display: block; margin-bottom: 14px; font-weight: 600; font-size: .95rem; }
+label.check { font-weight: 400; display: flex; gap: 8px; align-items: center; }
+input[type=number], select { display: block; width: 100%; margin-top: 6px; padding: 10px; font: inherit; border: 1px solid var(--bd); border-radius: 8px; background: var(--bg); color: var(--txt); }
+.big { text-align: center; margin-bottom: 12px; }
+.big span { color: var(--muted); display: block; }
+.big strong { font-size: 2.4rem; color: var(--acc); display: block; }
+.big small { color: var(--muted); }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 8px 4px; border-top: 1px solid var(--bd); }
+td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+tr.tot td { font-weight: 700; }
+.avviso { background: #fff4d6; color: #6b4b00; padding: 10px; border-radius: 8px; }
+.dona { text-align: center; }
+.bottoni { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.bottoni a { background: var(--acc); color: #fff; text-decoration: none; padding: 8px 16px; border-radius: 999px; font-weight: 600; }
+.nota { color: var(--muted); font-size: .9rem; }
+a { color: var(--acc); }
+footer { color: var(--muted); font-size: .9rem; padding-bottom: 32px; text-align: center; }
